@@ -21,22 +21,22 @@ func main() {
 
 	defer flush()
 
-	n, m := ni2()
-	mp := convidxis(nsis(), map[string]int{"0": 0, "+": 1, "-": 2})
-	rs := is(n, 0)
+	as := convidxis(nsis(), map[string]int{"(": 1, ")": -1})
+	dbg(as)
 	t := 0
-	for i := 0; i < m; i++ {
-		rs[i%n]++
-		switch mp[i] {
-		case 1:
-			rs[i%n] += t
-			t = 0
-		case 2:
-			t += rs[i%n]
-			rs[i%n] = 0
+	for _, v := range as {
+		t += v
+		if t < 0 {
+			out("No")
+			return
 		}
 	}
-	outisnr(rs)
+	if t != 0 {
+		out("No")
+		return
+	}
+	out("Yes")
+	return
 }
 
 // ==================================================
