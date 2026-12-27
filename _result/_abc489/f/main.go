@@ -21,93 +21,45 @@ func main() {
 
 	defer flush()
 
-	o := 0
-
 	s := convidxis(nsis(), map[string]int{"F": 0, "L": 1, "R": -1})
 	k, w := ni2()
-	if k == 0 {
-		out(1)
-		return
+
+	type info struct {
+		l, r int
+		c    [6]int
+	}
+	memo := make([]*info, k+1)
+	memo[0] = &info{l: 1, c: [6]int{1}}
+
+	var dfs func(lv, rem int) info
+	dfs = func(lv, rem int) info {
+		if memo[lv] != nil && memo[lv].l <= rem {
+			return *memo[lv]
+		}
+		var t info
+		for _, v := range s {
+			ch := info{l: 1, r: v}
+			if v == 0 {
+				ch = dfs(lv-1, rem-t.l)
+			}
+			for j, x := range ch.c {
+				t.c[(j+t.r)%6] += x
+			}
+			t.l += ch.l
+			t.r = (t.r + ch.r + 6) % 6
+			if t.l == rem {
+				return t
+			}
+		}
+		memo[lv] = &t
+		return t
 	}
 
-	cs := is(k, 0)
-	rs := is(k, 0)
-	dcs := make([][6]int, k)
-	tr := 0
-	rot := func(i int) {
-		tr = (tr + i + 6) % 6
-	}
-	cs[0] = len(s)
-	for _, v := range s {
-		if v == 0 {
-			dcs[0][tr]++
-		} else {
-			rot(v)
-		}
-	}
-	rs[0] = tr
-	for i := 1; i < k; i++ {
-		tr = 0
-		for _, v := range s {
-			if v == 0 {
-				for j := 0; j < 6; j++ {
-					dcs[i][(j+tr)%6] += dcs[i-1][j]
-				}
-				rot(rs[i-1])
-				cs[i] = safeadd(cs[i], cs[i-1])
-			} else {
-				rot(v)
-				cs[i] = safeadd(cs[i], 1)
-			}
-		}
-		rs[i] = tr
-	}
-	dbg(cs)
-	dbg(rs)
-	//	dbg(dcs)
-
-	as := [6]int{}
-	tr = 0
-	for i := k - 1; i >= 0; i-- {
-		c := 1
-		r := 0
-		dc := [6]int{1, 0, 0, 0, 0, 0}
-		if i != 0 {
-			c = cs[i-1]
-			r = rs[i-1]
-			dc = dcs[i-1]
-		}
-		dbg(i, c, r, dc)
-		for _, v := range s {
-			if v == 0 {
-				if w < c {
-					break
-				}
-				for j := 0; j < 6; j++ {
-					as[(j+tr)%6] += dc[j]
-				}
-				rot(r)
-				w -= c
-			} else {
-				rot(v)
-				w--
-			}
-			if w == 0 {
-				break
-			}
-		}
-	}
-	dbg(w, as)
-	dbg(as)
-	d := []int{as[0] - as[3], as[4] - as[1], as[2] - as[5]}
+	c := dfs(k, w).c
+	d := []int{c[0] - c[3], c[2] - c[5], c[4] - c[1]}
 	sorti(d)
-	t := d[1]
-	t = min(t, as[0], as[2], as[4])
-	t = max(t, -as[1], -as[3], -as[5])
-	for _, v := range d {
-		o += abs(v - t)
-	}
-	out(o)
+	m := max(-min(c[1], c[3], c[5]), min(d[1], c[0], c[2], c[4]))
+	out(abs(d[0]-m) + abs(d[1]-m) + abs(d[2]-m))
 }
 
 // ==================================================
